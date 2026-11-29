@@ -1,7 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>núcleo • Laboratório de sistemas</title>
-<style>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a2a">
+  <title>Simulador de Processos • Desktop</title>
+  <style>
 :root{--p:#6c3fe0;--pl:#efe8ff;--ink:#1d1a2f;--mut:#8b87a3;--bd:#ebe8f4;--bg:#f8f7fd;--red:#e5484d;--rbg:#fdebec;--blu:#3d6fd8;--bbg:#e8f0ff;--dk:#1e1a2e}
 *{box-sizing:border-box;margin:0;font-family:Inter,system-ui,"Segoe UI",sans-serif}
 body{background:linear-gradient(135deg,#f0ecfc,#e2dbf8);color:var(--ink);font-size:12.5px;min-height:100vh;padding:26px}
@@ -39,8 +43,479 @@ tr.sel td{background:#f5f0ff}
 .hero{height:170px;border-radius:12px;background:linear-gradient(160deg,#3a2f6e,#8a6fd8 55%,#c6b2f5);color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;margin:14px 0}
 .act{padding:13px;cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center}.act.a1{background:var(--p);color:#fff}.act small{opacity:.7;display:block;font-size:10px}
 input,select{border:1px solid var(--bd);border-radius:8px;padding:7px 10px;background:#fff}
-</style></head><body><div id="app"></div>
-<script>
+
+:root{--desk:#15192b;--desk2:#293354;--glass:#ffffffc9}
+body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--desk);color:#24263b}
+#app{width:100%;height:100%;min-height:460px;position:relative;overflow:hidden}
+.desktop{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 70% 22%,#8290c9 0,#475783 30%,#272e4d 62%,#171a2d 100%)}
+.desktop:before,.desktop:after{content:"";position:absolute;pointer-events:none;border-radius:50%;filter:blur(1px)}
+.desktop:before{width:75vw;height:75vw;right:-34vw;top:15vh;background:linear-gradient(145deg,#c8cbf044,#8b9bca00 68%);transform:rotate(-26deg)}
+.desktop:after{width:72vw;height:72vw;left:-42vw;bottom:-48vw;background:linear-gradient(25deg,#aca7e255,#8b9bca00 70%)}
+.menu-bar{height:34px;position:absolute;inset:0 0 auto;z-index:10000;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#101322b8;color:#fff;backdrop-filter:blur(20px);font-size:12px}
+.menu-brand,.menu-actions{display:flex;align-items:center;gap:12px}.menu-brand b{font-weight:650}.menu-mark{font-size:15px}.menu-divider{opacity:.42}.menu-status{font-size:10px;color:#d9e8dc}.menu-status i{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#75dca1}
+.help-trigger{border:0;background:#ffffff1a;color:#fff;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:11px}.help-trigger:hover{background:#ffffff30}
+.desktop-space{position:absolute;inset:34px 0 78px;z-index:1}
+.window-frame{position:absolute;width:min(var(--window-width),calc(100vw - 24px));max-height:calc(100vh - 130px);overflow:auto;border-radius:13px;box-shadow:0 22px 65px #07091480,0 0 0 1px #ffffff38;scrollbar-width:thin;touch-action:pan-y}
+.window-frame.is-maximized{left:10px!important;top:43px!important;width:calc(100vw - 20px)!important;height:calc(100vh - 132px);max-height:none}
+.window-frame.is-maximized>.win{height:100%;max-height:none}
+.win{width:100%;max-width:none;min-height:100px;margin:0;border:1px solid #ffffff50;border-radius:13px;background:var(--bg);box-shadow:none}
+.tt{position:sticky;top:0;z-index:3;min-height:40px;padding:0 14px;cursor:grab;user-select:none;background:linear-gradient(#fff,#f8f7fd);gap:10px}
+.tt:active{cursor:grabbing}.tt .ic{width:19px;height:19px;flex:none}.tt b{font-size:12px;white-space:nowrap}.tt .window-subtitle{color:var(--mut);font-size:10px}
+.traffic-lights{display:flex;align-items:center;gap:7px;margin-right:4px}
+.traffic-light{width:12px;height:12px;border:0;border-radius:50%;padding:0;cursor:pointer;position:relative;box-shadow:inset 0 0 0 1px #00000014}
+.traffic-light:focus-visible{outline:2px solid #6c3fe0;outline-offset:2px}
+.traffic-light.close{background:#ff5f57}.traffic-light.minimize{background:#febc2e}.traffic-light.maximize{background:#28c840}
+.traffic-light:after{content:"";position:absolute;inset:0;background:center/7px 7px no-repeat;opacity:0}
+.traffic-lights:hover .traffic-light:after{opacity:.9}
+.traffic-light.close:after{background-image:linear-gradient(45deg,transparent 45%,#651812 46%,#651812 54%,transparent 55%),linear-gradient(-45deg,transparent 45%,#651812 46%,#651812 54%,transparent 55%)}
+.traffic-light.minimize:after{background-image:linear-gradient(#72540a,#72540a);background-size:6px 1px}
+.traffic-light.maximize:after{background-image:linear-gradient(45deg,transparent 44%,#0d5c19 45%,#0d5c19 55%,transparent 56%),linear-gradient(-45deg,transparent 44%,#0d5c19 45%,#0d5c19 55%,transparent 56%)}
+.dock{position:absolute;z-index:10001;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:7px;padding:8px 11px 6px;border:1px solid #ffffff4d;border-radius:19px;background:#ffffff30;box-shadow:0 10px 35px #0b102b70;backdrop-filter:blur(24px);max-width:calc(100vw - 20px)}
+.dock-icon{position:relative;width:52px;height:56px;flex:none;border:0;background:transparent;padding:0 3px 8px;cursor:pointer;transition:transform .16s ease}
+.dock-icon:hover{transform:translateY(-8px) scale(1.13)}
+.dock-glyph{display:grid;place-items:center;width:45px;height:45px;margin:auto;border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--app-color) 85%,white),var(--app-color));box-shadow:0 4px 12px #11142655,inset 0 1px #ffffff70;font-size:23px}
+.dock-label{position:absolute;left:50%;bottom:63px;transform:translate(-50%,5px);opacity:0;pointer-events:none;white-space:nowrap;background:#141725e8;color:#fff;border-radius:5px;padding:5px 8px;font-size:10px;transition:opacity .15s,transform .15s}
+.dock-icon:hover .dock-label,.dock-icon:focus-visible .dock-label{opacity:1;transform:translate(-50%,0)}
+.dock-indicator{position:absolute;bottom:1px;left:50%;width:4px;height:4px;border-radius:50%;background:#fff;transform:translateX(-50%);opacity:0}
+.dock-icon.is-active .dock-indicator{opacity:1}
+.dock-icon:focus-visible{outline:2px solid white;outline-offset:2px;border-radius:12px}
+.help-backdrop{position:absolute;inset:34px 0 0;z-index:10010;display:grid;place-items:center;padding:20px;background:#12152699;backdrop-filter:blur(5px)}
+.help-panel{width:min(700px,94vw);max-height:calc(100vh - 100px);overflow:auto;border-radius:16px;background:#fbfaff;box-shadow:0 25px 80px #080a16a6;padding:22px}
+.help-heading{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--bd);padding-bottom:14px}
+.help-heading h2{font-size:22px;margin-top:3px}.eyebrow{font-size:9px;color:var(--p);font-weight:700;letter-spacing:.1em}
+.help-close{border:0;border-radius:50%;width:30px;height:30px;background:#eeeaf6;color:#625b78;font-size:20px;cursor:pointer}
+.help-content{padding-top:12px}.help-content h3{margin:15px 0 8px;font-size:13px}.help-content ul{padding-left:19px;color:#5d5977;line-height:1.75}.help-content li{padding-left:2px}
+.help-table{border:1px solid var(--bd);border-radius:9px;overflow:hidden}
+.help-table>div{display:grid;grid-template-columns:1fr 1.6fr .7fr 1.3fr;gap:8px;padding:8px 10px;border-top:1px solid var(--bd);font-size:10px;color:#5d5977}
+.help-table>div:first-child{border-top:0;background:#f4f1fa;color:var(--ink)}.help-table kbd{width:max-content;border:1px solid #dad5e8;border-radius:4px;background:white;padding:2px 6px;font:inherit;color:var(--ink)}
+.ov{z-index:10020}
+.window-frame>.ov{position:static;inset:auto;display:block;background:transparent;z-index:auto}
+.window-frame>.ov>.win{width:100%}
+.side{width:190px}
+.tt{touch-action:none}
+.dock-icon,.help-trigger,.traffic-light{touch-action:manipulation}
+@media(max-width:780px){.menu-bar{padding:0 10px}.menu-status,.menu-divider,.menu-brand>span:last-child{display:none}.window-frame{max-height:calc(100vh - 120px)}.window-frame>.win{overflow-x:auto}.window-frame .side{width:150px}.dock{gap:1px;padding:7px 5px 5px}.dock-icon{width:45px}.dock-glyph{width:39px;height:39px;font-size:20px}.help-panel{padding:16px}.help-table>div{grid-template-columns:.8fr 1.25fr .55fr 1fr;gap:4px;padding:7px 6px;font-size:9px}}
+@media(max-width:540px){.window-frame .side{width:125px;padding:12px 8px}.window-frame .side .btn{font-size:10px;padding:7px}.dock-icon{width:39px}.dock-glyph{width:35px;height:35px;font-size:18px}.dock{gap:0}.help-table>div{grid-template-columns:.8fr 1.2fr .55fr}.help-table>div>span:last-child,.help-table>div>b:last-child{display:none}}
+
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <script data-module="js/core/EventBus.js">
+(function (namespace) {
+  namespace.EventBus = class EventBus {
+    constructor() {
+      this.listeners = new Map();
+    }
+
+    on(name, listener) {
+      const listeners = this.listeners.get(name) || new Set();
+      listeners.add(listener);
+      this.listeners.set(name, listeners);
+      return () => listeners.delete(listener);
+    }
+
+    emit(name, detail) {
+      this.listeners.get(name)?.forEach(listener => listener(detail));
+    }
+  };
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
+<script data-module="js/core/CommandRegistry.js">
+(function (namespace) {
+  namespace.CommandRegistry = class CommandRegistry {
+    constructor() {
+      this.commands = new Map();
+    }
+
+    register(shortcut, execute) {
+      this.commands.set(shortcut, execute);
+    }
+
+    execute(shortcut, ...args) {
+      const command = this.commands.get(shortcut);
+      return command ? command(...args) !== false : false;
+    }
+  };
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
+<script data-module="js/windows/WindowState.js">
+(function (namespace) {
+  namespace.WindowState = class WindowState {
+    constructor(id, title, width) {
+      this.id = id;
+      this.title = title;
+      this.width = width;
+      this.open = false;
+      this.status = 'normal';
+      this.x = null;
+      this.y = null;
+      this.z = 1;
+      this.savedPosition = null;
+    }
+
+    restore() {
+      this.status = 'normal';
+    }
+  };
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
+<script data-module="js/managers/WindowManager.js">
+(function (namespace) {
+  namespace.WindowManager = class WindowManager {
+    constructor(eventBus) {
+      this.eventBus = eventBus;
+      this.windows = new Map();
+      this.activeId = null;
+      this.nextZ = 20;
+      this.isDragging = false;
+    }
+
+    open(id, title, width = 900) {
+      let state = this.windows.get(id);
+      if (!state) {
+        state = new namespace.WindowState(id, title, width);
+        this.windows.set(id, state);
+      }
+      state.open = true;
+      if (state.status === 'minimized') state.restore();
+      if (state.x === null || state.y === null) this.center(state);
+      this.focus(id);
+      this.changed(id, 'open');
+    }
+
+    close(id) {
+      const state = this.windows.get(id);
+      if (!state?.open) return;
+      state.open = false;
+      state.status = 'normal';
+      if (this.activeId === id) this.activeId = this.topWindow()?.id || null;
+      this.changed(id, 'close');
+    }
+
+    minimize(id) {
+      const state = this.windows.get(id);
+      if (!state?.open) return;
+      state.status = 'minimized';
+      if (this.activeId === id) this.activeId = this.topWindow()?.id || null;
+      this.changed(id, 'minimize');
+    }
+
+    toggleMaximize(id) {
+      const state = this.windows.get(id);
+      if (!state?.open) return;
+      if (state.status === 'maximized') {
+        state.status = 'normal';
+        if (state.savedPosition) {
+          state.x = state.savedPosition.x;
+          state.y = state.savedPosition.y;
+          state.savedPosition = null;
+        }
+      } else {
+        state.savedPosition = { x: state.x, y: state.y };
+        state.status = 'maximized';
+      }
+      this.focus(id);
+      this.changed(id, 'maximize');
+    }
+
+    focus(id) {
+      const state = this.windows.get(id);
+      if (!state?.open || state.status === 'minimized') return;
+      this.activeId = id;
+      state.z = ++this.nextZ;
+      document.querySelectorAll('.window-frame').forEach(frame => {
+        const frameState = this.windows.get(frame.dataset.windowId);
+        if (frameState) frame.style.zIndex = frameState.z;
+      });
+      this.eventBus.emit('window:changed', { id, action: 'focus' });
+    }
+
+    move(id, x, y) {
+      const state = this.windows.get(id);
+      if (!state || state.status === 'maximized') return;
+      state.x = Math.max(8, Math.min(x, window.innerWidth - 180));
+      state.y = Math.max(36, Math.min(y, window.innerHeight - 80));
+      const frame = document.querySelector(`[data-window-id="${id}"]`);
+      if (frame) {
+        frame.style.left = `${state.x}px`;
+        frame.style.top = `${state.y}px`;
+      }
+    }
+
+    setDragging(value) {
+      this.isDragging = value;
+    }
+
+    get(id) {
+      return this.windows.get(id);
+    }
+
+    all() {
+      return [...this.windows.values()];
+    }
+
+    renderWindow(id, content) {
+      const state = this.windows.get(id);
+      if (!state?.open || state.status === 'minimized') return '';
+      const status = state.status === 'maximized' ? ' is-maximized' : '';
+      return `<section class="window-frame${status}" data-window-id="${id}" style="--window-width:${state.width}px;left:${state.x}px;top:${state.y}px;z-index:${state.z}">${content}</section>`;
+    }
+
+    center(state) {
+      state.x = Math.max(12, Math.round((window.innerWidth - state.width) / 2));
+      state.y = Math.max(44, Math.round((window.innerHeight - Math.min(window.innerHeight - 150, 700)) / 2));
+    }
+
+    topWindow() {
+      return this.all()
+        .filter(state => state.open && state.status !== 'minimized')
+        .sort((a, b) => b.z - a.z)[0];
+    }
+
+    changed(id, action) {
+      this.eventBus.emit('window:changed', { id, action });
+    }
+  };
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
+<script data-module="js/managers/DockManager.js">
+(function (namespace) {
+  namespace.DockManager = class DockManager {
+    constructor(windowManager, apps, onLaunch) {
+      this.windowManager = windowManager;
+      this.apps = apps;
+      this.onLaunch = onLaunch;
+    }
+
+    render() {
+      const entries = [
+        { id: 'setup', title: 'Simulação', icon: '⚙️', color: '#5264dc' },
+        ...Object.entries(this.apps).map(([name, app]) => ({
+          id: `app:${name}`,
+          title: name,
+          icon: app.i,
+          color: app.c
+        })),
+        { id: 'monitor', title: 'Monitor de Processos', icon: '📊', color: '#27a88a' }
+      ];
+      return `<nav class="dock" aria-label="Dock">${entries.map(entry => {
+        const state = this.windowManager.get(entry.id);
+        const active = Boolean(state?.open);
+        return `<button class="dock-icon${active ? ' is-active' : ''}" type="button" data-dock-id="${entry.id}" title="${entry.title}" aria-label="Abrir ${entry.title}" aria-pressed="${active}"><span class="dock-glyph" style="--app-color:${entry.color}">${entry.icon}</span><span class="dock-label">${entry.title}</span><i class="dock-indicator" aria-hidden="true"></i></button>`;
+      }).join('')}</nav>`;
+    }
+
+    updateIndicators() {
+      document.querySelectorAll('.dock-icon[data-dock-id]').forEach(icon => {
+        const active = Boolean(this.windowManager.get(icon.dataset.dockId)?.open);
+        icon.classList.toggle('is-active', active);
+        icon.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    launch(id) {
+      this.onLaunch(id);
+    }
+  };
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
+<script data-module="js/managers/HelpManager.js">
+(function (namespace) {
+  namespace.HelpManager = class HelpManager {
+    constructor(onChange) {
+      this.opened = false;
+      this.onChange = onChange;
+    }
+
+    toggle() {
+      this.opened = !this.opened;
+      this.onChange();
+    }
+
+    close() {
+      if (!this.opened) return;
+      this.opened = false;
+      this.onChange();
+    }
+
+    render() {
+      if (!this.opened) return '';
+      return `<div class="help-backdrop" data-help-close>
+        <section class="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
+          <header class="help-heading"><div><div class="eyebrow">GUIA RÁPIDO</div><h2 id="help-title">Ajuda do simulador</h2></div><button class="help-close" type="button" data-help-close aria-label="Fechar ajuda">×</button></header>
+          <div class="help-content">
+            <h3>Área de trabalho</h3>
+            <ul><li><b>Dock:</b> clique num ícone para abrir, restaurar ou trazer o app à frente.</li><li><b>Arrastar:</b> mantenha pressionada a barra de título e mova a janela.</li><li><b>Semáforos:</b> vermelho fecha a janela; amarelo minimiza (restaure pela Dock); verde maximiza/restaura.</li><li><b>Navegação por teclado:</b> Tab move o foco; Enter ou Espaço ativa o controle focado. Escape fecha a ajuda ou a janela ativa.</li></ul>
+            <h3>Ações dos aplicativos</h3>
+            <div class="help-table"><div><b>Aplicativo</b><b>Ação</b><b>Tecla</b><b>Mouse</b></div>
+              <div><span>Jogo</span><span>Atacar / Pular / Andar</span><kbd>A / P / D</kbd><span>Clique na ação</span></div>
+              <div><span>Rede social</span><span>Seguir / Curtir</span><kbd>S / C</kbd><span>Clique na ação</span></div>
+              <div><span>Calculadora</span><span>Calcular</span><kbd>=</kbd><span>Clique em Calcular</span></div>
+              <div><span>Navegador</span><span>Pesquisar</span><kbd>Enter</kbd><span>Clique em Pesquisar</span></div>
+            </div>
+            <h3>Configuração e Monitor de Processos</h3>
+            <ul><li><b>Configuração:</b> 1 / 2 / 3 seleciona FCFS / Round Robin / EDF; + / − ajusta o quantum.</li><li><b>Monitor:</b> Espaço pausa/retoma; . avança um passo; R reinicia a simulação.</li><li><b>Mouse:</b> os botões do Monitor controlam pausa, passo, reinício, relatório e encerramento; clique numa ação de app para criar um processo.</li></ul>
+            <h3>Arquitetura</h3>
+            <ul><li><b>Observer:</b> eventos de janela atualizam a Dock sem acoplamento direto.</li><li><b>Command:</b> cliques e atalhos usam o mesmo registro de ações.</li><li><b>Facade:</b> DesktopFacade coordena janelas, Dock, ajuda e entrada.</li><li><b>State:</b> WindowState centraliza transições normal, minimizada e maximizada.</li></ul>
+          </div>
+        </section>
+      </div>`;
+    }
+  };
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
+<script data-module="js/managers/InputManager.js">
+(function (namespace) {
+  namespace.InputManager = class InputManager {
+    constructor(root, windowManager, helpManager, commandRegistry, onDockLaunch, onRender) {
+      this.root = root;
+      this.windowManager = windowManager;
+      this.helpManager = helpManager;
+      this.commands = commandRegistry;
+      this.onDockLaunch = onDockLaunch;
+      this.onRender = onRender;
+      this.drag = null;
+      root.addEventListener('click', event => this.handleClick(event));
+      root.addEventListener('pointerdown', event => this.startDrag(event));
+      window.addEventListener('pointermove', event => this.moveWindow(event));
+      window.addEventListener('pointerup', event => this.endDrag(event));
+      window.addEventListener('keydown', event => this.handleKey(event));
+    }
+
+    handleClick(event) {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const action = target.closest('[data-window-action]');
+      if (action) {
+        const id = action.closest('[data-window-id]')?.dataset.windowId;
+        if (!id) return;
+        event.stopPropagation();
+        if (action.dataset.windowAction === 'close') this.windowManager.close(id);
+        if (action.dataset.windowAction === 'minimize') this.windowManager.minimize(id);
+        if (action.dataset.windowAction === 'maximize') this.windowManager.toggleMaximize(id);
+        return;
+      }
+
+      if (target.closest('[data-help-toggle]')) {
+        this.helpManager.toggle();
+        return;
+      }
+      if (target.closest('[data-help-close]')) {
+        this.helpManager.close();
+        return;
+      }
+      const dockIcon = target.closest('[data-dock-id]');
+      if (dockIcon) this.onDockLaunch(dockIcon.dataset.dockId);
+    }
+
+    startDrag(event) {
+      const target = event.target instanceof Element ? event.target : null;
+      const frame = target?.closest('[data-window-id]');
+      if (!frame) return;
+      const id = frame.dataset.windowId;
+      this.windowManager.focus(id);
+      if (!target.closest('.tt') || target.closest('.traffic-lights')
+          || this.windowManager.get(id)?.status === 'maximized') return;
+      const state = this.windowManager.get(id);
+      this.drag = { id, pointerId: event.pointerId, x: event.clientX - state.x, y: event.clientY - state.y };
+      this.windowManager.setDragging(true);
+      event.preventDefault();
+    }
+
+    moveWindow(event) {
+      if (!this.drag || event.pointerId !== this.drag.pointerId) return;
+      this.windowManager.move(this.drag.id, event.clientX - this.drag.x, event.clientY - this.drag.y);
+    }
+
+    endDrag(event) {
+      if (!this.drag || event.pointerId !== this.drag.pointerId) return;
+      this.drag = null;
+      this.windowManager.setDragging(false);
+      this.onRender();
+    }
+
+    handleKey(event) {
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement
+          && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (event.repeat) return;
+
+      if (event.key === 'Escape') {
+        if (this.helpManager.opened) {
+          this.helpManager.close();
+          event.preventDefault();
+        } else if (this.commands.execute('global:escape')) {
+          event.preventDefault();
+        } else if (this.windowManager.activeId) {
+          this.windowManager.close(this.windowManager.activeId);
+          event.preventDefault();
+        }
+        return;
+      }
+
+      const activeId = this.windowManager.activeId;
+      if (!activeId) return;
+      const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+      if (activeId.startsWith('app:')) {
+        const app = activeId.slice(4);
+        if (this.commands.execute(`${app}:${key}`)) event.preventDefault();
+      } else if (activeId === 'monitor') {
+        if (key === ' ' || key === 'SPACE') {
+          if (this.commands.execute('monitor:pause')) event.preventDefault();
+        } else if (key === '.') {
+          if (this.commands.execute('monitor:step')) event.preventDefault();
+        } else if (key === 'R') {
+          if (this.commands.execute('monitor:restart')) event.preventDefault();
+        }
+      } else if (activeId === 'setup') {
+        if (this.commands.execute(`setup:${key}`)) event.preventDefault();
+      }
+    }
+  };
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
+<script data-module="js/managers/DesktopFacade.js">
+(function (namespace) {
+  namespace.DesktopFacade = class DesktopFacade {
+    constructor(root, apps, onDockLaunch, onRender) {
+      this.root = root;
+      this.eventBus = new namespace.EventBus();
+      this.commandRegistry = new namespace.CommandRegistry();
+      this.windowManager = new namespace.WindowManager(this.eventBus);
+      this.helpManager = new namespace.HelpManager(onRender);
+      this.dockManager = new namespace.DockManager(this.windowManager, apps, onDockLaunch);
+      this.inputManager = new namespace.InputManager(
+        root,
+        this.windowManager,
+        this.helpManager,
+        this.commandRegistry,
+        onDockLaunch,
+        onRender
+      );
+      this.eventBus.on('window:changed', ({ action }) => {
+        this.dockManager.updateIndicators();
+        if (action !== 'focus') onRender();
+      });
+    }
+
+    open(id, title, width) {
+      this.windowManager.open(id, title, width);
+    }
+
+    shell(windows, helpButton = true) {
+      return `<div class="desktop">
+        <header class="menu-bar"><div class="menu-brand"><span class="menu-mark">◈</span><b>Simulador de SO</b><span class="menu-divider">|</span><span>Área de trabalho</span></div><div class="menu-actions"><span class="menu-status"><i></i> Sistema ativo</span>${helpButton ? '<button class="help-trigger" type="button" data-help-toggle>ⓘ Ajuda</button>' : ''}</div></header>
+        <section class="desktop-space" aria-label="Área de trabalho">${windows}</section>
+        ${this.dockManager.render()}
+        ${this.helpManager.render()}
+      </div>`;
+    }
+  };
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
+<script data-module="js/simulator.js">
 const S={sys:{},seq:0,raw:'',seen:{},fech:{},done:{},tela:'alg',alg:'rr',q:4,ms:1000,st:null,app:null,rel:false,ev:[],prev:null};
 const APPS={'Jogo':{c:'#6c3fe0',i:'🎮',t:'Vale dos cristais',a:[['Atacar','CPU • 6 s de execução','A'],['Pular','CPU • 2 s de execução','P'],['Andar','CPU • 4 s de execução','D']]},
 'Rede social':{c:'#ec5f87',i:'👥',t:'Conecta',a:[['Seguir','E/S • 3 s de CPU','S'],['Curtir','E/S • 2 s de CPU','C']]},
@@ -61,16 +536,16 @@ const nomeAcao=p=>p.s?p.nome:sp(p.nome).acao;
 const icoProc=p=>p.s?'⚙':ico(sp(p.nome).app);
 const api=(p)=>fetch('/api/'+p,{method:'POST'});
 const chip=e=>e=='C'?'<span class="chip" style="background:#e3f6ec;color:#2a9a63">✓ Concluído</span>':e=='X'?'<span class="chip" style="background:#eee;color:#777">Encerrado</span>':e=='E'?'<span class="chip cE">• Em execução</span>':e=='B'?'<span class="chip cB">• Bloqueado</span>':'<span class="chip cP">• Pronto</span>';
-const barra=(t,x)=>`<div class="tt"><span class="ic">▣</span><b>${t}</b><span>— Simulador de processos</span><div class="x" ${x?`onclick="${x}"`:''}>×</div></div><div class="nav"><span class="lg">≋ núcleo</span>| Laboratório de sistemas<div class="r"><span>Ambiente de estudo</span><b>ⓘ Ajuda</b></div></div>`;
+function barra(t){return `<div class="tt"><div class="traffic-lights" aria-label="Controles da janela"><button class="traffic-light close" type="button" data-window-action="close" aria-label="Fechar janela"></button><button class="traffic-light minimize" type="button" data-window-action="minimize" aria-label="Minimizar janela"></button><button class="traffic-light maximize" type="button" data-window-action="maximize" aria-label="Maximizar ou restaurar janela"></button></div><span class="ic">▣</span><b>${t}</b><span class="window-subtitle">• Desktop do simulador</span></div>`}
 const foot=()=>`<div class="foot"><span><i>●</i>Simulação local • dados demonstrativos</span><span>${NOMEALG[S.alg]}${S.alg=='rr'?' • Quantum: '+S.q+' s':''} • 1 CPU</span></div>`;
 function bars(k){const c=k=='edf'?['#e0708a',sh[0],sh[1]]:k=='rr'?[sh[0],'#a98ce8',sh[2],sh[0],'#a98ce8',sh[2]]:['#a98ce8','#b9a2ee',sh[2]];
  const l=k=='rr'?['P1','P2','P3','P1','P2','P3']:k=='edf'?['P3','P1','P2']:['P1','P2','P3'];return`<div class="bars">${c.map((x,i)=>`<i style="background:${x}">${l[i]}</i>`).join('')}</div>`}
 function telaAlg(){return`<div class="win">${barra('Configurar simulação • Algoritmo de escalonamento')}<div style="padding:22px 26px 30px">
 <div class="row"><div><div class="eb">CONFIGURAR SIMULAÇÃO</div><h1>Quem usa a CPU primeiro?</h1><div class="sub">Escolha como o sistema vai organizar a execução dos processos. Você poderá comparar os resultados.</div></div>
 <div style="margin-left:auto;font-size:10.5px"><span class="step">1</span><b>Algoritmo</b> ── <span class="step" style="background:#e5e1f2;color:var(--mut)">2</span><span style="color:var(--mut)">Simulação</span></div></div>
-<div class="grid3" style="margin:18px 0">${ALGS.map(a=>`<div class="card alg ${S.alg==a[0]?'on':''}" onclick="S.alg='${a[0]}';render()"><span class="rd"></span><div class="ai">${a[5]}</div><h2>${a[1]}</h2><small>${a[2]}</small><p>${a[3]}</p>${bars(a[0])}<small style="color:${S.alg==a[0]?'var(--p)':'var(--mut)'};margin:0">${a[4]}</small></div>`).join('')}</div>
+<div class="grid3" style="margin:18px 0">${ALGS.map(a=>`<div class="card alg ${S.alg==a[0]?'on':''}" onclick="runCommand('setup:select:${a[0]}')"><span class="rd"></span><div class="ai">${a[5]}</div><h2>${a[1]}</h2><small>${a[2]}</small><p>${a[3]}</p>${bars(a[0])}<small style="color:${S.alg==a[0]?'var(--p)':'var(--mut)'};margin:0">${a[4]}</small></div>`).join('')}</div>
 <div class="card row" style="padding:16px 18px;gap:34px"><div style="width:230px"><b style="font-size:13px">☷ Ajuste o seu experimento</b><div class="sub" style="font-size:10.5px;margin-top:4px">No Round Robin, o quantum define o tempo máximo de cada turno na CPU.</div></div>
-<div><div class="eb" style="color:var(--mut)">QUANTUM</div><div class="row" style="gap:6px;margin-top:6px;opacity:${S.alg=='rr'?1:.4}"><button class="btn" onclick="S.q=Math.max(1,S.q-1);render()">−</button><div class="btn" style="width:80px;text-align:center">${S.q} s</div><button class="btn" onclick="S.q++;render()">+</button></div></div>
+<div><div class="eb" style="color:var(--mut)">QUANTUM</div><div class="row" style="gap:6px;margin-top:6px;opacity:${S.alg=='rr'?1:.4}"><button class="btn" onclick="runCommand('setup:quantum:decrease')">−</button><div class="btn" style="width:80px;text-align:center">${S.q} s</div><button class="btn" onclick="runCommand('setup:quantum:increase')">+</button></div></div>
 <div><div class="eb" style="color:var(--mut)">VELOCIDADE</div><select style="margin-top:6px;width:150px" onchange="S.ms=+this.value"><option value="1000" ${S.ms==1000?'selected':''}>1× • Tempo real</option><option value="500" ${S.ms==500?'selected':''}>2×</option><option value="250" ${S.ms==250?'selected':''}>4×</option></select></div>
 <div><div class="eb" style="color:var(--mut)">AMBIENTE</div><div style="margin-top:12px">▣ 1 CPU • 4 aplicativos</div></div></div>
 <div class="row" style="margin-top:16px"><div class="row" style="gap:10px"><span class="chip cE" style="padding:8px">💡</span><div><b>Aprenda experimentando</b><div class="sub" style="font-size:10.5px">Abra os aplicativos, crie processos e observe como eles se alternam entre os estados.</div></div></div>
@@ -82,15 +557,15 @@ function turnos(st){const rr=S.alg=='rr',q=rr?S.q:1e9;let t=st.t,out=[];const vi
 function telaMon(){const st=S.st||{t:0,procs:[],pausado:false,m:{}},P=st.procs,A=P.filter(ativo),r=A.find(p=>p.e=='E'),pr=A.filter(p=>p.e=='P'),bl=A.filter(p=>p.e=='B'),u=r?((st.fatia-1)%S.q)+1:0;
 const cont=a=>A.filter(p=>!p.s&&sp(p.nome).app==a).length;
 return`<div class="win">${barra('Monitor de processos • '+NOMEALG[S.alg])}<div class="row" style="align-items:stretch;min-height:560px"><div class="side"><div class="eb" style="color:var(--mut);margin-bottom:10px">APLICATIVOS</div>
-${Object.keys(APPS).map(a=>`<div class="app" onclick="S.app='${a}';render()"><div class="ai" style="background:${APPS[a].c}">${APPS[a].i}</div><div><b>${a}</b><small>${cont(a)} processo${cont(a)==1?'':'s'}</small></div><span style="margin-left:auto;color:var(--mut)">↗</span></div>`).join('')}
+${Object.keys(APPS).map(a=>`<div class="app" onclick="openWindow('app:${a}')"><div class="ai" style="background:${APPS[a].c}">${APPS[a].i}</div><div><b>${a}</b><small>${cont(a)} processo${cont(a)==1?'':'s'}</small></div><span style="margin-left:auto;color:var(--mut)">↗</span></div>`).join('')}
 <div class="dk" style="margin-top:14px"><div style="font-size:9px;opacity:.6;letter-spacing:.06em">⟳ ESCALONADOR</div><div style="font-size:16px;font-weight:600;margin:6px 0 2px">${NOMEALG[S.alg]}</div><div style="font-size:10px;opacity:.6">${S.alg=='rr'?'Quantum '+S.q+' s • ':''}${S.alg=='fcfs'?'Não preemptivo':'Preemptivo'}</div><hr style="border:0;border-top:1px solid #ffffff22;margin:10px 0"><div style="font-size:10.5px;cursor:pointer" onclick="trocar()">Trocar algoritmo <span style="float:right">→</span></div></div>
 <button class="btn p" style="width:100%;margin-top:12px" onclick="S.rel=true;render()">Gerar relatório</button><button class="btn" style="width:100%;margin-top:10px;color:var(--red);background:var(--rbg);border-color:#f7cdd0" onclick="trocar()">⏻ Encerrar sessão</button></div>
 <div style="flex:1;padding:20px 22px"><div class="row"><div><span style="font-size:22px;font-weight:700">Monitor de processos</span> <span class="chip" style="background:#e3f6ec;color:#2a9a63;margin-left:6px">• ${st.pausado?'Pausado':'Simulando'}</span><div class="sub" style="font-size:10.5px;margin-top:3px">${A.length} processos ativos • ${r?1:0} em execução • ${pr.length} prontos • ${bl.length} bloqueados</div></div>
-<div class="row" style="margin-left:auto;gap:8px"><span class="sub">t = ${st.t} s</span><button class="btn p" onclick="api('pausar?v=${st.pausado?0:1}')">${st.pausado?'▶ Retomar':'⏸ Pausar'}</button><button class="btn" onclick="api('passo')">▷ Passo</button><button class="btn" style="color:var(--red)" onclick="iniciar()">↺</button></div></div>
+<div class="row" style="margin-left:auto;gap:8px"><span class="sub">t = ${st.t} s</span><button class="btn p" onclick="runCommand('monitor:pause')">${st.pausado?'▶ Retomar':'⏸ Pausar'}</button><button class="btn" onclick="runCommand('monitor:step')">▷ Passo</button><button class="btn" style="color:var(--red)" onclick="runCommand('monitor:restart')">↺</button></div></div>
 <div style="display:grid;grid-template-columns:1.1fr 1.1fr 1fr;gap:12px;margin:16px 0"><div class="dk" style="min-height:130px"><div class="row" style="font-size:10px;opacity:.7"><span>● Em execução</span><span style="margin-left:auto">CPU 01</span></div>${r?`<div class="row" style="gap:9px;margin:10px 0"><div class="ai" style="width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#3a3354">${icoProc(r)}</div><div><div style="font-size:16px;font-weight:600">${pidP(r)} • ${nomeAcao(r)}</div><div style="font-size:10px;opacity:.6">${nomeApp(r)} • ${r.rest} s de CPU restantes</div></div></div><div class="row" style="font-size:10px;opacity:.7"><span>Quantum consumido</span><span style="margin-left:auto">${u} / ${S.q} s</span></div><div style="height:5px;background:#ffffff22;border-radius:9px;margin:5px 0"><div style="height:5px;width:${S.alg=='rr'?u/S.q*100:100}%;background:#a98ce8;border-radius:9px"></div></div><div style="font-size:9.5px;opacity:.55">Próxima troca de contexto em ${Math.min(r.rest,S.alg=='rr'?S.q-u:r.rest)} s</div>`:'<div style="margin-top:30px;opacity:.6">CPU ociosa</div>'}</div>
 <div class="card" style="padding:13px"><div class="row"><b>☰ Fila de prontos</b><span class="chip cP" style="margin-left:auto">${pr.length}</span></div>${pr.slice(0,3).map((p,i)=>`<div class="row" style="padding:8px;margin-top:7px;border-radius:7px;background:${i?'#f8f7fd':'#e9f1ff'}"><span style="color:var(--mut);margin-right:8px;font-size:10px">${i+1}</span><b style="font-weight:500">${pidP(p)} ${nomeAcao(p)}</b><span style="margin-left:auto;color:var(--mut)">${p.rest} s</span></div>`).join('')||'<div class="sub" style="margin-top:14px">Fila vazia</div>'}${pr[0]?`<div style="font-size:9.5px;color:var(--mut);margin-top:8px">${pidP(pr[0])} será o próximo a receber a CPU.</div>`:''}</div>
 <div class="card" style="padding:13px"><div class="row"><b>▯▯ Bloqueados</b><span class="chip cB" style="margin-left:auto">${bl.length}</span></div>${bl.map(p=>`<div style="margin-top:9px"><b>${pidP(p)} ${nomeAcao(p)}</b><div style="font-size:10px;color:var(--mut)">Aguardando resposta da rede</div></div>`).join('')||'<div class="sub" style="margin-top:14px">Nenhum</div>'}${bl.length?'<div style="font-size:9.5px;color:var(--red);margin-top:8px">E/S em andamento • CPU liberada</div>':''}</div></div>
-<div class="card"><div class="row" style="padding:12px 14px"><b>Todos os processos</b><span class="chip cP" style="margin-left:8px">${P.length}</span></div><div style="max-height:340px;overflow:auto"><table><tr><th>PID</th><th>APLICATIVO / AÇÃO</th><th>ESTADO</th><th>CPU TOTAL</th><th>RESTANTE</th><th>FIM</th></tr>
+<div class="card"><div class="row" style="padding:12px 14px"><b>Todos os processos</b><span class="chip cP" style="margin-left:8px">${P.length}</span></div><div style="max-height:340px;overflow:auto" data-scroll-key="process-table"><table><tr><th>PID</th><th>APLICATIVO / AÇÃO</th><th>ESTADO</th><th>CPU TOTAL</th><th>RESTANTE</th><th>FIM</th></tr>
 ${P.map(p=>`<tr class="${p.e=='E'?'sel':''}" style="${ativo(p)?'':(p.s?'opacity:.58':'opacity:.65')}"><td><b style="color:var(--p)">${pidP(p)}</b></td><td>${icoProc(p)} ${nomeApp(p)} / <b>${nomeAcao(p)}</b></td><td>${chip(p.e)}</td><td>${p.tot} s</td><td>${p.rest} s</td><td style="color:var(--red);cursor:pointer" ${ativo(p)&&!p.s&&typeof p.n=='number'?`onclick="S.fech[${p.n}]=1;api('fechar?n=${p.n}')">⊗`:'>'}</td></tr>`).join('')||'<tr><td colspan="6" class="sub">Abra um aplicativo e crie processos.</td></tr>'}</table></div></div>
 <div class="row" style="margin-top:14px"><b style="font-size:12px">Próximos turnos da CPU</b><span class="sub" style="margin-left:auto;font-size:10px">Previsão sem novos processos ou desbloqueios • quantum de ${S.q} s</span></div>
 <div class="tl">${turnos(st).map(([p,a,b],i)=>`<div style="flex:${Math.max(b-a,1)};background:${sh[i%3]}"><span>${pidP(p)} • ${nomeAcao(p)}</span><span style="opacity:.7">${a}–${b} s</span></div>`).join('')||'<div style="background:#e5e1f2;color:var(--mut);flex:1">Sem processos prontos</div>'}</div>
@@ -99,7 +574,7 @@ function janela(a){const st=S.st||{procs:[],t:0},A=APPS[a],mine=st.procs.filter(
 let msg='Escolha uma ação para criar um processo.';if(p){const n=pidP(p);msg=p.e=='E'?`${sp(p.nome).acao} em andamento. O processo ${n} está usando a CPU. ${u} s consumidos no quantum atual.`:p.e=='B'?`${n} aguarda resposta de E/S. A CPU foi liberada.`:p.e=='C'?`${n} foi concluído.`:p.e=='X'?`${n} foi encerrado.`:`${n} está pronto e aguarda sua vez na fila da CPU.`}
 return`<div class="ov" onclick="if(event.target==this){S.app=null;render()}"><div class="win">${barra(a+' • '+A.t,"S.app=null;render()")}<div class="row" style="align-items:stretch"><div style="flex:1;padding:20px 24px"><div class="eb">APLICATIVOS / ${a.toUpperCase()}</div><h1 style="font-size:22px">${a=='Jogo'?'Sua próxima jogada começa aqui.':a=='Rede social'?'Boas ideias conectam pessoas.':a=='Navegador'?'Explore uma ideia de cada vez.':'Calcule com a CPU'}</h1><div class="sub">Cada ação do aplicativo representa um processo para o sistema operacional.</div>
 ${a=='Jogo'?`<div class="hero"><small>FASE 01 • A JORNADA</small><b style="font-size:24px">${A.t}</b><small>Encontre o portal e descubra novos caminhos.</small></div>`:''}
-<div style="display:grid;grid-template-columns:repeat(${Math.min(A.a.length,3)},1fr);gap:10px;margin-top:14px">${A.a.map((x,i)=>`<div class="card act ${i==0&&a=='Jogo'?'a1':''}" onclick="acao('${a}','${x[0]}')"><div><b>${x[0]}</b><small>${x[1]}</small></div><span style="margin-left:auto" class="chip cE">${x[2]}</span></div>`).join('')}</div>
+<div style="display:grid;grid-template-columns:repeat(${Math.min(A.a.length,3)},1fr);gap:10px;margin-top:14px">${A.a.map((x,i)=>`<div class="card act ${i==0&&a=='Jogo'?'a1':''}" onclick="executeAppAction('${a}','${x[0]}')"><div><b>${x[0]}</b><small>${x[1]}</small></div><span style="margin-left:auto" class="chip cE">${x[2]}</span></div>`).join('')}</div>
 <div class="card row" style="padding:12px;margin-top:12px;gap:10px"><span class="chip cP">✓</span><div><b style="font-size:11.5px">${msg}</b></div>${p?`<span class="chip cE" style="margin-left:auto">${pidP(p)}</span>`:''}</div></div>
 <div style="width:250px;border-left:1px solid var(--bd);background:#fff;padding:18px"><div class="row"><b>Por trás da ação</b><span style="margin-left:auto;color:var(--p)">∿</span></div><div class="sub" style="font-size:10.5px;margin:6px 0 12px">Cada ação do aplicativo representa um processo.</div>
 ${p?`<div class="card" style="padding:12px"><div class="row"><b>${pidP(p)}</b><span style="margin-left:auto">${chip(p.e)}</span></div><div style="font-size:16px;margin:10px 0">${sp(p.nome).acao}</div>${[['Tempo de CPU',p.tot+' s'],['Prioridade','Normal'],['Algoritmo',NOMEALG[S.alg]]].map(x=>`<div class="row" style="padding:5px 0;border-top:1px solid var(--bd)"><span class="sub">${x[0]}</span><b style="margin-left:auto">${x[1]}</b></div>`).join('')}</div>`:'<div class="sub">Nenhum processo deste app ainda.</div>'}
@@ -113,5 +588,155 @@ setInterval(async()=>{if(S.tela!='mon')return;try{const raw=await(await fetch('/
  const chave=r?(r.uid||String(r.n)):null;
  if(r&&chave!=S.prev){S.ev.unshift(`${pidP(r)} recebeu a CPU em t = ${st.t} s`)}S.prev=chave;
  st.procs.forEach(p=>{const id=p.uid||String(p.n);if(p.e=='C'&&!S.done[id]){S.done[id]=1;S.ev.unshift(`${pidP(p)} concluído em t = ${p.fim??st.t} s`)}});S.ev=S.ev.slice(0,6);S.st=st;render()}catch(e){}},100);
-render();
-</script></body></html>
+</script>
+<script data-module="js/main.js">
+const desktop = new DesktopUI.DesktopFacade(
+  document.getElementById('app'),
+  APPS,
+  launchFromDock,
+  render
+);
+
+function openWindow(id) {
+  if (id.startsWith('app:')) {
+    const app = id.slice(4);
+    desktop.open(id, `${app} • ${APPS[app].t}`, 920);
+    return;
+  }
+  if (id === 'monitor') {
+    S.tela = 'mon';
+    desktop.open(id, 'Monitor de processos', 1160);
+    return;
+  }
+  S.tela = 'alg';
+  desktop.open('setup', 'Configurar simulação', 1020);
+}
+
+function launchFromDock(id) {
+  openWindow(id);
+}
+
+function runCommand(id) {
+  return desktop.commandRegistry.execute(id);
+}
+
+function executeAppAction(app, action) {
+  return runCommand(`action:${app}:${action}`);
+}
+
+function captureScrollPositions(root) {
+  return [...root.querySelectorAll('.window-frame')].map(frame => ({
+    id: frame.dataset.windowId,
+    top: frame.scrollTop,
+    nested: [...frame.querySelectorAll('[data-scroll-key]')].map(scroller => ({
+      key: scroller.dataset.scrollKey,
+      top: scroller.scrollTop
+    }))
+  }));
+}
+
+function restoreScrollPositions(root, positions) {
+  const frames = new Map(
+    [...root.querySelectorAll('.window-frame')].map(frame => [frame.dataset.windowId, frame])
+  );
+  positions.forEach(({ id, top, nested }) => {
+    const frame = frames.get(id);
+    if (!frame) return;
+    frame.scrollTop = top;
+    nested.forEach(({ key, top: nestedTop }) => {
+      const scroller = [...frame.querySelectorAll('[data-scroll-key]')]
+        .find(element => element.dataset.scrollKey === key);
+      if (scroller) scroller.scrollTop = nestedTop;
+    });
+  });
+}
+
+function render() {
+  if (desktop.windowManager.isDragging) return;
+  const root = document.getElementById('app');
+  const scrollPositions = captureScrollPositions(root);
+  const windows = desktop.windowManager.all().map(state => {
+    if (!state.open) return '';
+    let content = '';
+    if (state.id === 'setup') content = telaAlg();
+    else if (state.id === 'monitor') content = telaMon();
+    else if (state.id.startsWith('app:')) content = janela(state.id.slice(4));
+    return desktop.windowManager.renderWindow(state.id, content);
+  }).join('');
+  root.innerHTML = desktop.shell(windows) + (S.rel ? relatorio() : '');
+  restoreScrollPositions(root, scrollPositions);
+}
+
+async function iniciar() {
+  await api(`iniciar?alg=${S.alg}&q=${S.q}&ms=${S.ms}`);
+  S.tela = 'mon';
+  S.ev = [];
+  S.done = {};
+  S.seen = {};
+  S.fech = {};
+  S.sys = {};
+  S.seq = 0;
+  S.raw = '';
+  S.prev = null;
+  S.st = null;
+  const setup = desktop.windowManager.get('setup');
+  if (setup) setup.open = false;
+  openWindow('monitor');
+}
+
+async function trocar() {
+  await api('parar');
+  S.tela = 'alg';
+  S.app = null;
+  desktop.windowManager.all().forEach(state => {
+    if (state.id !== 'setup') state.open = false;
+  });
+  openWindow('setup');
+}
+
+function registerCommands() {
+  Object.entries(APPS).forEach(([app, definition]) => {
+    definition.a.forEach(([action, , key]) => {
+      const actionId = `action:${app}:${action}`;
+      desktop.commandRegistry.register(actionId, () => acao(app, action));
+      desktop.commandRegistry.register(`${app}:${key.toUpperCase()}`, () => runCommand(actionId));
+    });
+  });
+  desktop.commandRegistry.register('Navegador:Enter', () => runCommand('action:Navegador:Pesquisar'));
+  [['1', 'fcfs'], ['2', 'rr'], ['3', 'edf']].forEach(([key, algorithm]) => {
+    const actionId = `setup:select:${algorithm}`;
+    desktop.commandRegistry.register(actionId, () => { S.alg = algorithm; render(); });
+    desktop.commandRegistry.register(`setup:${key}`, () => runCommand(actionId));
+  });
+  desktop.commandRegistry.register('setup:quantum:increase', () => { S.q++; render(); });
+  desktop.commandRegistry.register('setup:quantum:decrease', () => { S.q = Math.max(1, S.q - 1); render(); });
+  desktop.commandRegistry.register('setup:+', () => runCommand('setup:quantum:increase'));
+  desktop.commandRegistry.register('setup:-', () => runCommand('setup:quantum:decrease'));
+  desktop.commandRegistry.register('monitor:pause', () => api(`pausar?v=${S.st?.pausado ? 0 : 1}`));
+  desktop.commandRegistry.register('monitor:step', () => api('passo'));
+  desktop.commandRegistry.register('monitor:restart', () => iniciar());
+  desktop.commandRegistry.register('monitor: ', () => runCommand('monitor:pause'));
+  desktop.commandRegistry.register('monitor:.', () => runCommand('monitor:step'));
+  desktop.commandRegistry.register('monitor:R', () => runCommand('monitor:restart'));
+  desktop.commandRegistry.register('global:escape', () => {
+    if (!S.rel) return false;
+    S.rel = false;
+    render();
+  });
+}
+
+registerCommands();
+openWindow('setup');
+
+window.addEventListener('resize', () => {
+  desktop.windowManager.all().forEach(state => {
+    if (state.status !== 'maximized' && state.x !== null) {
+      state.x = Math.min(state.x, Math.max(8, window.innerWidth - 180));
+      state.y = Math.min(state.y, Math.max(36, window.innerHeight - 80));
+    }
+  });
+  render();
+});
+</script>
+</body>
+</html>
