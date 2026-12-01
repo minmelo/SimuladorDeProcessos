@@ -10,8 +10,7 @@ public interface ProcessosProtocol {
     Estados getEstado();
 
     void setEstado(Estados e);
-    void executar(int unidades);   // reduz tempoRestante
-
+    void executar(int unidades);   // re
     boolean terminou();
     boolean deveBloquear();
     void bloquear(int agora);
