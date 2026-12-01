@@ -12,6 +12,7 @@ import Recursos.Banqueiro;
 public class Kernel implements Lancador {
     private static final int PRAZO_USUARIO = 200;
     private static final int ID_USUARIO = 100;
+    private static final int QUANTIDADE_FRAMES = 64;
 
     private final protocolEscalonador esc;
     private volatile int tickMs;
@@ -33,7 +34,7 @@ public class Kernel implements Lancador {
     private final Map<ProcessosProtocol, String> estadoHistorico = new IdentityHashMap<>();
     private final List<ProcessosProtocol> bloqueados = new ArrayList<>();
     private final Queue<String> comandos = new ConcurrentLinkedQueue<>();
-    private final GerenciadorSegundaChance memoria = new GerenciadorSegundaChance(8);
+    private final GerenciadorSegundaChance memoria = new GerenciadorSegundaChance(QUANTIDADE_FRAMES);
     private final Banqueiro banqueiro = new Banqueiro();
     private final Map<Integer, Integer> bloqueadosMemoria = new LinkedHashMap<>();
     private final Map<Integer, int[]> solicitacoesNegadas = new LinkedHashMap<>();
@@ -473,19 +474,16 @@ public class Kernel implements Lancador {
             if (!primeiro) sb.append(',');
             primeiro = false;
 
-            boolean sistema = p.getId() < ID_USUARIO;
             String estado = bloqueados.contains(p)
                     || bloqueadosMemoria.containsKey(p.getId())
                     || solicitacoesNegadas.containsKey(p.getId()) ? "B"
                     : (p.getId() == ultimoId ? "E" : "P");
-            int numero = sistema ? p.getId() : p.getId() - ID_USUARIO + 1;
-            String uid = sistema
-                    ? "S" + p.getId() + "#" + execucoesSistema.getOrDefault(p, 1)
-                    : "P" + String.format(Locale.ROOT, "%02d", numero);
+            boolean sistema = p.getId() < ID_USUARIO;
+            int numero = numeroProcesso(p);
 
             sb.append("{\"n\":").append(numero)
                     .append(",\"s\":").append(sistema)
-                    .append(",\"uid\":\"").append(uid).append("\"")
+                    .append(",\"uid\":\"").append(uidProcesso(p)).append("\"")
                     .append(",\"nome\":\"").append(escaparJson(p.getNome())).append("\"")
                     .append(",\"tot\":").append(p.getTempoTotal())
                     .append(",\"rest\":").append(p.getTempoRestante())
@@ -500,14 +498,11 @@ public class Kernel implements Lancador {
             primeiro = false;
 
             boolean sistema = p.getId() < ID_USUARIO;
-            int numero = sistema ? p.getId() : p.getId() - ID_USUARIO + 1;
-            String uid = sistema
-                    ? "S" + p.getId() + "#" + execucoesSistema.getOrDefault(p, 1)
-                    : "P" + String.format(Locale.ROOT, "%02d", numero);
+            int numero = numeroProcesso(p);
 
             sb.append("{\"n\":").append(numero)
                     .append(",\"s\":").append(sistema)
-                    .append(",\"uid\":\"").append(uid).append("\"")
+                    .append(",\"uid\":\"").append(uidProcesso(p)).append("\"")
                     .append(",\"nome\":\"").append(escaparJson(p.getNome())).append("\"")
                     .append(",\"tot\":").append(p.getTempoTotal())
                     .append(",\"rest\":0")
@@ -640,10 +635,21 @@ public class Kernel implements Lancador {
             if (!primeiro) sb.append(',');
             primeiro = false;
             sb.append("{\"processo\":").append(p.getId())
+                    .append(",\"uid\":\"").append(uidProcesso(p)).append("\"")
                     .append(",\"nome\":\"").append(escaparJson(p.getNome())).append("\"")
                     .append(",\"motivo\":\"").append(escaparJson(motivo)).append("\"}");
         }
         return sb.append(']').toString();
+    }
+
+    private int numeroProcesso(ProcessosProtocol p) {
+        return p.getId() < ID_USUARIO ? p.getId() : p.getId() - ID_USUARIO + 1;
+    }
+
+    private String uidProcesso(ProcessosProtocol p) {
+        if (p.getId() < ID_USUARIO)
+            return "S" + p.getId() + "#" + execucoesSistema.getOrDefault(p, 1);
+        return "P" + String.format(Locale.ROOT, "%02d", numeroProcesso(p));
     }
 
     private static String vetorJson(int[] vetor) {
