@@ -4,12 +4,14 @@ ROOT = Path(__file__).parent
 MODULES = (
     "js/core/EventBus.js",
     "js/core/CommandRegistry.js",
+    "js/core/TelemetryProvider.js",
     "js/windows/WindowState.js",
     "js/managers/WindowManager.js",
     "js/managers/DockManager.js",
     "js/managers/HelpManager.js",
     "js/managers/InputManager.js",
     "js/managers/DesktopFacade.js",
+    "js/windows/SystemMonitorWindow.js",
     "js/simulator.js",
     "js/main.js",
 )

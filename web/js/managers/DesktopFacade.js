@@ -1,7 +1,8 @@
 (function (namespace) {
   namespace.DesktopFacade = class DesktopFacade {
-    constructor(root, apps, onDockLaunch, onRender) {
+    constructor(root, apps, onDockLaunch, onRender, telemetryProvider = null) {
       this.root = root;
+      this.telemetryProvider = telemetryProvider;
       this.eventBus = new namespace.EventBus();
       this.commandRegistry = new namespace.CommandRegistry();
       this.windowManager = new namespace.WindowManager(this.eventBus);
