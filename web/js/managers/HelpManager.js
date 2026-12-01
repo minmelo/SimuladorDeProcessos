@@ -23,7 +23,7 @@
           <header class="help-heading"><div><div class="eyebrow">GUIA RÁPIDO</div><h2 id="help-title">Ajuda do simulador</h2></div><button class="help-close" type="button" data-help-close aria-label="Fechar ajuda">×</button></header>
           <div class="help-content">
             <h3>Área de trabalho</h3>
-            <ul><li><b>Dock:</b> clique num ícone para abrir, restaurar ou trazer o app à frente.</li><li><b>Arrastar:</b> mantenha pressionada a barra de título e mova a janela.</li><li><b>Semáforos:</b> vermelho fecha a janela; amarelo minimiza (restaure pela Dock); verde maximiza/restaura.</li><li><b>Navegação por teclado:</b> Tab move o foco; Enter ou Espaço ativa o controle focado. Escape fecha a ajuda ou a janela ativa.</li></ul>
+            <ul><li><b>Dock:</b> clique num ícone para abrir, restaurar ou trazer o app à frente.</li><li><b>Arrastar:</b> mantenha pressionada a barra de título e mova a janela.</li><li><b>Redimensionar:</b> arraste uma borda ou canto com o mouse ou toque.</li><li><b>Semáforos:</b> vermelho fecha a janela; amarelo minimiza (restaure pela Dock); verde maximiza/restaura.</li><li><b>Redimensionar pelo teclado:</b> Alt + ←/→ ajusta a largura; Alt + ↑/↓ ajusta a altura.</li><li><b>Navegação por teclado:</b> Tab move o foco; Enter ou Espaço ativa o controle focado. Escape fecha a ajuda ou a janela ativa.</li></ul>
             <h3>Ações dos aplicativos</h3>
             <div class="help-table"><div><b>Aplicativo</b><b>Ação</b><b>Tecla</b><b>Mouse</b></div>
               <div><span>Jogo</span><span>Atacar / Pular / Andar</span><kbd>A / P / D</kbd><span>Clique na ação</span></div>

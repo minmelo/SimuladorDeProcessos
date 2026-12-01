@@ -1,6 +1,5 @@
 package Apps;
 
-import java.io.IO;
 import java.util.List;
 import Sistema.Lancador;
 
@@ -22,9 +21,9 @@ public class Calculadora extends Aplicativo {
                     case "/" -> x / y;
                     default -> Double.NaN;
                 };
-                IO.println("= " + r);
+                System.out.println("= " + r);
             } catch (NumberFormatException e) {
-                IO.println("Números inválidos.");
+                System.out.println("Números inválidos.");
             }
         }
         so.lancar("calculadora:calcular", 2, 0, 0);

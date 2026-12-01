@@ -37,6 +37,18 @@
         this.helpManager.close();
         return;
       }
+      const systemSection = target.closest('[data-system-section]');
+      if (systemSection) {
+        window.DesktopUI.setSystemMonitorSection(systemSection.dataset.systemSection);
+        const panel = systemSection.closest('.system-monitor');
+        panel?.querySelectorAll('[data-system-section]').forEach(button => {
+          button.classList.toggle('is-selected', button === systemSection);
+        });
+        panel?.querySelectorAll('[data-system-content]').forEach(section => {
+          section.classList.toggle('is-hidden', section.dataset.systemContent !== systemSection.dataset.systemSection);
+        });
+        return;
+      }
       const dockIcon = target.closest('[data-dock-id]');
       if (dockIcon) this.onDockLaunch(dockIcon.dataset.dockId);
     }
@@ -47,6 +59,18 @@
       if (!frame) return;
       const id = frame.dataset.windowId;
       this.windowManager.focus(id);
+      const resizeHandle = target.closest('[data-resize-edge]');
+      if (resizeHandle && this.windowManager.get(id)?.status !== 'maximized') {
+        this.drag = {
+          id,
+          pointerId: event.pointerId,
+          edge: resizeHandle.dataset.resizeEdge,
+          resizing: true
+        };
+        this.windowManager.setDragging(true);
+        event.preventDefault();
+        return;
+      }
       if (!target.closest('.tt') || target.closest('.traffic-lights')
           || this.windowManager.get(id)?.status === 'maximized') return;
       const state = this.windowManager.get(id);
@@ -57,6 +81,15 @@
 
     moveWindow(event) {
       if (!this.drag || event.pointerId !== this.drag.pointerId) return;
+      if (this.drag.resizing) {
+        this.windowManager.resizeFromPointer(
+          this.drag.id,
+          this.drag.edge,
+          event.clientX,
+          event.clientY
+        );
+        return;
+      }
       this.windowManager.move(this.drag.id, event.clientX - this.drag.x, event.clientY - this.drag.y);
     }
 
@@ -68,11 +101,26 @@
     }
 
     handleKey(event) {
-      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.isComposing || event.ctrlKey || event.metaKey) return;
       const target = event.target;
       if (target instanceof HTMLElement
           && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
       if (event.repeat) return;
+
+      if (event.altKey) {
+        const deltas = {
+          ArrowLeft: [-16, 0],
+          ArrowRight: [16, 0],
+          ArrowUp: [0, -16],
+          ArrowDown: [0, 16]
+        };
+        const delta = deltas[event.key];
+        if (delta && this.windowManager.resizeByKeyboard(delta[0], delta[1])) {
+          event.preventDefault();
+          this.onRender();
+        }
+        return;
+      }
 
       if (event.key === 'Escape') {
         if (this.helpManager.opened) {

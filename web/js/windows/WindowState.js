@@ -4,6 +4,9 @@
       this.id = id;
       this.title = title;
       this.width = width;
+      this.height = null;
+      this.minWidth = id === 'monitor' ? 700 : (id === 'system-monitor' ? 520 : 420);
+      this.minHeight = id === 'monitor' ? 430 : (id === 'system-monitor' ? 360 : 300);
       this.open = false;
       this.status = 'normal';
       this.x = null;

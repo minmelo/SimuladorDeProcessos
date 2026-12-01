@@ -1,8 +1,11 @@
+const telemetryProvider = new DesktopUI.TelemetryProvider(() => S.st);
+
 const desktop = new DesktopUI.DesktopFacade(
   document.getElementById('app'),
   APPS,
   launchFromDock,
-  render
+  render,
+  telemetryProvider
 );
 
 function openWindow(id) {
@@ -14,6 +17,10 @@ function openWindow(id) {
   if (id === 'monitor') {
     S.tela = 'mon';
     desktop.open(id, 'Monitor de processos', 1160);
+    return;
+  }
+  if (id === 'system-monitor') {
+    desktop.open(id, 'Monitor do Sistema', 1040);
     return;
   }
   S.tela = 'alg';
@@ -68,6 +75,7 @@ function render() {
     let content = '';
     if (state.id === 'setup') content = telaAlg();
     else if (state.id === 'monitor') content = telaMon();
+    else if (state.id === 'system-monitor') content = `<div class="win">${barra('Monitor do Sistema • Telemetria')}<div class="system-monitor-body">${DesktopUI.renderSystemMonitor(desktop.telemetryProvider)}</div></div>`;
     else if (state.id.startsWith('app:')) content = janela(state.id.slice(4));
     return desktop.windowManager.renderWindow(state.id, content);
   }).join('');

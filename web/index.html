@@ -79,6 +79,17 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
 .dock-indicator{position:absolute;bottom:1px;left:50%;width:4px;height:4px;border-radius:50%;background:#fff;transform:translateX(-50%);opacity:0}
 .dock-icon.is-active .dock-indicator{opacity:1}
 .dock-icon:focus-visible{outline:2px solid white;outline-offset:2px;border-radius:12px}
+.resize-handle{position:absolute;z-index:8;touch-action:none;opacity:0}
+.resize-handle.n,.resize-handle.s{left:8px;right:8px;height:8px;cursor:n-resize}
+.resize-handle.n{top:-4px}.resize-handle.s{bottom:-4px;cursor:s-resize}
+.resize-handle.w,.resize-handle.e{top:8px;bottom:8px;width:8px;cursor:w-resize}
+.resize-handle.w{left:-4px}.resize-handle.e{right:-4px;cursor:e-resize}
+.resize-handle.nw,.resize-handle.ne,.resize-handle.se,.resize-handle.sw{width:14px;height:14px}
+.resize-handle.nw{left:-6px;top:-6px;cursor:nw-resize}
+.resize-handle.ne{right:-6px;top:-6px;cursor:ne-resize}
+.resize-handle.se{right:-6px;bottom:-6px;cursor:se-resize}
+.resize-handle.sw{left:-6px;bottom:-6px;cursor:sw-resize}
+.window-frame:hover .resize-handle,.window-frame:focus-within .resize-handle{opacity:.01}
 .help-backdrop{position:absolute;inset:34px 0 0;z-index:10010;display:grid;place-items:center;padding:20px;background:#12152699;backdrop-filter:blur(5px)}
 .help-panel{width:min(700px,94vw);max-height:calc(100vh - 100px);overflow:auto;border-radius:16px;background:#fbfaff;box-shadow:0 25px 80px #080a16a6;padding:22px}
 .help-heading{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--bd);padding-bottom:14px}
@@ -96,6 +107,28 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
 .dock-icon,.help-trigger,.traffic-light{touch-action:manipulation}
 @media(max-width:780px){.menu-bar{padding:0 10px}.menu-status,.menu-divider,.menu-brand>span:last-child{display:none}.window-frame{max-height:calc(100vh - 120px)}.window-frame>.win{overflow-x:auto}.window-frame .side{width:150px}.dock{gap:1px;padding:7px 5px 5px}.dock-icon{width:45px}.dock-glyph{width:39px;height:39px;font-size:20px}.help-panel{padding:16px}.help-table>div{grid-template-columns:.8fr 1.25fr .55fr 1fr;gap:4px;padding:7px 6px;font-size:9px}}
 @media(max-width:540px){.window-frame .side{width:125px;padding:12px 8px}.window-frame .side .btn{font-size:10px;padding:7px}.dock-icon{width:39px}.dock-glyph{width:35px;height:35px;font-size:18px}.dock{gap:0}.help-table>div{grid-template-columns:.8fr 1.2fr .55fr}.help-table>div>span:last-child,.help-table>div>b:last-child{display:none}}
+
+.system-monitor-body{height:calc(100% - 40px);min-height:320px}
+.system-monitor{display:grid;grid-template-columns:150px 1fr;height:100%;min-height:320px;background:#f8f7fd}
+.system-monitor-nav{display:flex;flex-direction:column;gap:5px;padding:12px 8px;border-right:1px solid var(--bd);background:#fff}
+.system-monitor-nav button{border:0;border-radius:8px;background:transparent;color:#625b78;padding:9px 10px;text-align:left;font-size:11px;cursor:pointer}
+.system-monitor-nav button.is-selected{background:var(--p);color:#fff;font-weight:700}
+.system-monitor-scroll{overflow:auto;padding:16px 18px;min-width:0}
+.system-monitor h2{font-size:20px;margin-bottom:12px}.system-monitor h3{font-size:12px;margin:16px 0 8px}
+.sys-kpis{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:8px}
+.sys-kpi{display:flex;flex-direction:column;gap:3px;padding:10px;border:1px solid var(--bd);border-radius:9px;background:#fff}
+.sys-kpi span{font-size:9px;color:var(--mut)}.sys-kpi b{font-size:16px}.sys-kpi small{font-size:9px;color:var(--mut)}
+.sys-frame-grid{display:grid;grid-template-columns:repeat(4,minmax(70px,1fr));gap:7px}
+.sys-frame{min-height:58px;border-radius:8px;padding:8px;display:flex;flex-direction:column;font-size:9px;border:1px solid var(--bd)}
+.sys-frame b{font-size:11px}.sys-frame span{margin-top:4px}.sys-frame small{margin-top:auto}
+.sys-frame.is-used{background:#eee8ff;border-color:#d9cff8;color:#47338f}.sys-frame.is-free{background:#edf7f1;border-color:#cfe7d8;color:#397856}
+.sys-legend{display:flex;gap:12px;margin:10px 0;color:var(--mut);font-size:9px}.sys-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}.legend-used{background:#d9cff8}.legend-free{background:#cfe7d8}
+.sys-table{overflow:auto;border:1px solid var(--bd);border-radius:8px;background:#fff}.sys-table table{min-width:520px}
+.sys-table th,.sys-table td{padding:7px 9px;border-top:1px solid var(--bd);font-size:9.5px}.sys-table th{border-top:0;background:#f7f5fb}
+.data-unavailable{padding:12px;border:1px dashed var(--bd);border-radius:8px;color:var(--mut);background:#fff;font-size:10px}
+.sys-status{padding:10px;border-radius:8px;font-size:11px}.sys-status.is-safe{background:#edf7f1;color:#397856}.sys-status.is-unsafe{background:#fdebec;color:#b64046}
+.sys-event{padding:8px 10px;border-bottom:1px solid var(--bd);font-size:10px}.is-hidden{display:none!important}
+@media(max-width:768px){.dock{bottom:6px}.desktop-space{bottom:68px}.system-monitor{grid-template-columns:1fr}.system-monitor-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--bd)}.system-monitor-nav button{flex:none}.system-monitor-scroll{min-height:260px}.sys-kpis{grid-template-columns:repeat(2,minmax(100px,1fr))}.sys-frame-grid{grid-template-columns:repeat(3,minmax(65px,1fr))}}
 
   </style>
 </head>
@@ -139,6 +172,27 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
   };
 })(window.DesktopUI = window.DesktopUI || {});
 </script>
+<script data-module="js/core/TelemetryProvider.js">
+(function (namespace) {
+  namespace.TelemetryProvider = class TelemetryProvider {
+    constructor(getState) {
+      this.getState = getState;
+    }
+
+    snapshot() {
+      return this.getState() || {
+        t: 0,
+        pausado: false,
+        procs: [],
+        m: {},
+        memoria: null,
+        recursos: null,
+        eventos: []
+      };
+    }
+  };
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
 <script data-module="js/windows/WindowState.js">
 (function (namespace) {
   namespace.WindowState = class WindowState {
@@ -146,6 +200,9 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
       this.id = id;
       this.title = title;
       this.width = width;
+      this.height = null;
+      this.minWidth = id === 'monitor' ? 700 : (id === 'system-monitor' ? 520 : 420);
+      this.minHeight = id === 'monitor' ? 430 : (id === 'system-monitor' ? 360 : 300);
       this.open = false;
       this.status = 'normal';
       this.x = null;
@@ -209,10 +266,17 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
         if (state.savedPosition) {
           state.x = state.savedPosition.x;
           state.y = state.savedPosition.y;
+          state.width = state.savedPosition.width;
+          state.height = state.savedPosition.height;
           state.savedPosition = null;
         }
       } else {
-        state.savedPosition = { x: state.x, y: state.y };
+        state.savedPosition = {
+          x: state.x,
+          y: state.y,
+          width: state.width,
+          height: state.height
+        };
         state.status = 'maximized';
       }
       this.focus(id);
@@ -234,13 +298,58 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
     move(id, x, y) {
       const state = this.windows.get(id);
       if (!state || state.status === 'maximized') return;
-      state.x = Math.max(8, Math.min(x, window.innerWidth - 180));
-      state.y = Math.max(36, Math.min(y, window.innerHeight - 80));
+      const width = state.width || state.minWidth;
+      state.x = Math.max(8, Math.min(x, window.innerWidth - Math.min(width, 180)));
+      state.y = Math.max(34, Math.min(y, window.innerHeight - 80));
       const frame = document.querySelector(`[data-window-id="${id}"]`);
       if (frame) {
         frame.style.left = `${state.x}px`;
         frame.style.top = `${state.y}px`;
       }
+    }
+
+    resize(id, width, height) {
+      const state = this.windows.get(id);
+      if (!state || state.status === 'maximized') return;
+      const maxWidth = Math.max(state.minWidth, window.innerWidth - state.x - 8);
+      const maxHeight = Math.max(state.minHeight, window.innerHeight - state.y - 78);
+      state.width = Math.max(state.minWidth, Math.min(width, maxWidth));
+      state.height = height == null
+        ? state.height
+        : Math.max(state.minHeight, Math.min(height, maxHeight));
+      const frame = document.querySelector(`[data-window-id="${id}"]`);
+      if (frame) {
+        frame.style.width = `${state.width}px`;
+        if (state.height != null) frame.style.height = `${state.height}px`;
+      }
+    }
+
+    resizeFromPointer(id, edge, clientX, clientY) {
+      const state = this.windows.get(id);
+      if (!state || state.status === 'maximized') return;
+      let width = state.width;
+      let height = state.height || state.minHeight;
+      if (edge.includes('e')) width = clientX - state.x;
+      if (edge.includes('s')) height = clientY - state.y;
+      if (edge.includes('w')) {
+        const right = state.x + state.width;
+        width = right - clientX;
+        if (width >= state.minWidth) state.x = Math.max(8, clientX);
+      }
+      if (edge.includes('n')) {
+        const bottom = state.y + (state.height || state.minHeight);
+        height = bottom - clientY;
+        if (height >= state.minHeight) state.y = Math.max(34, clientY);
+      }
+      this.resize(id, width, height);
+      this.move(id, state.x, state.y);
+    }
+
+    resizeByKeyboard(deltaWidth, deltaHeight) {
+      const state = this.windows.get(this.activeId);
+      if (!state?.open || state.status === 'maximized') return false;
+      this.resize(state.id, state.width + deltaWidth, (state.height || state.minHeight) + deltaHeight);
+      return true;
     }
 
     setDragging(value) {
@@ -259,7 +368,11 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
       const state = this.windows.get(id);
       if (!state?.open || state.status === 'minimized') return '';
       const status = state.status === 'maximized' ? ' is-maximized' : '';
-      return `<section class="window-frame${status}" data-window-id="${id}" style="--window-width:${state.width}px;left:${state.x}px;top:${state.y}px;z-index:${state.z}">${content}</section>`;
+      const size = state.height ? `;height:${state.height}px` : '';
+      return `<section class="window-frame${status}" data-window-id="${id}" style="--window-width:${state.width}px;left:${state.x}px;top:${state.y}px;z-index:${state.z}${size}">
+        ${content}
+        ${status ? '' : '<span class="resize-handle nw" data-resize-edge="nw"></span><span class="resize-handle n" data-resize-edge="n"></span><span class="resize-handle ne" data-resize-edge="ne"></span><span class="resize-handle e" data-resize-edge="e"></span><span class="resize-handle se" data-resize-edge="se"></span><span class="resize-handle s" data-resize-edge="s"></span><span class="resize-handle sw" data-resize-edge="sw"></span><span class="resize-handle w" data-resize-edge="w"></span>'}
+      </section>`;
     }
 
     center(state) {
@@ -297,7 +410,8 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
           icon: app.i,
           color: app.c
         })),
-        { id: 'monitor', title: 'Monitor de Processos', icon: '📊', color: '#27a88a' }
+        { id: 'monitor', title: 'Monitor de Processos', icon: '📊', color: '#27a88a' },
+        { id: 'system-monitor', title: 'Monitor do Sistema', icon: '🖥️', color: '#1c8adb' }
       ];
       return `<nav class="dock" aria-label="Dock">${entries.map(entry => {
         const state = this.windowManager.get(entry.id);
@@ -346,7 +460,7 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
           <header class="help-heading"><div><div class="eyebrow">GUIA RÁPIDO</div><h2 id="help-title">Ajuda do simulador</h2></div><button class="help-close" type="button" data-help-close aria-label="Fechar ajuda">×</button></header>
           <div class="help-content">
             <h3>Área de trabalho</h3>
-            <ul><li><b>Dock:</b> clique num ícone para abrir, restaurar ou trazer o app à frente.</li><li><b>Arrastar:</b> mantenha pressionada a barra de título e mova a janela.</li><li><b>Semáforos:</b> vermelho fecha a janela; amarelo minimiza (restaure pela Dock); verde maximiza/restaura.</li><li><b>Navegação por teclado:</b> Tab move o foco; Enter ou Espaço ativa o controle focado. Escape fecha a ajuda ou a janela ativa.</li></ul>
+            <ul><li><b>Dock:</b> clique num ícone para abrir, restaurar ou trazer o app à frente.</li><li><b>Arrastar:</b> mantenha pressionada a barra de título e mova a janela.</li><li><b>Redimensionar:</b> arraste uma borda ou canto com o mouse ou toque.</li><li><b>Semáforos:</b> vermelho fecha a janela; amarelo minimiza (restaure pela Dock); verde maximiza/restaura.</li><li><b>Redimensionar pelo teclado:</b> Alt + ←/→ ajusta a largura; Alt + ↑/↓ ajusta a altura.</li><li><b>Navegação por teclado:</b> Tab move o foco; Enter ou Espaço ativa o controle focado. Escape fecha a ajuda ou a janela ativa.</li></ul>
             <h3>Ações dos aplicativos</h3>
             <div class="help-table"><div><b>Aplicativo</b><b>Ação</b><b>Tecla</b><b>Mouse</b></div>
               <div><span>Jogo</span><span>Atacar / Pular / Andar</span><kbd>A / P / D</kbd><span>Clique na ação</span></div>
@@ -405,6 +519,18 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
         this.helpManager.close();
         return;
       }
+      const systemSection = target.closest('[data-system-section]');
+      if (systemSection) {
+        window.DesktopUI.setSystemMonitorSection(systemSection.dataset.systemSection);
+        const panel = systemSection.closest('.system-monitor');
+        panel?.querySelectorAll('[data-system-section]').forEach(button => {
+          button.classList.toggle('is-selected', button === systemSection);
+        });
+        panel?.querySelectorAll('[data-system-content]').forEach(section => {
+          section.classList.toggle('is-hidden', section.dataset.systemContent !== systemSection.dataset.systemSection);
+        });
+        return;
+      }
       const dockIcon = target.closest('[data-dock-id]');
       if (dockIcon) this.onDockLaunch(dockIcon.dataset.dockId);
     }
@@ -415,6 +541,18 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
       if (!frame) return;
       const id = frame.dataset.windowId;
       this.windowManager.focus(id);
+      const resizeHandle = target.closest('[data-resize-edge]');
+      if (resizeHandle && this.windowManager.get(id)?.status !== 'maximized') {
+        this.drag = {
+          id,
+          pointerId: event.pointerId,
+          edge: resizeHandle.dataset.resizeEdge,
+          resizing: true
+        };
+        this.windowManager.setDragging(true);
+        event.preventDefault();
+        return;
+      }
       if (!target.closest('.tt') || target.closest('.traffic-lights')
           || this.windowManager.get(id)?.status === 'maximized') return;
       const state = this.windowManager.get(id);
@@ -425,6 +563,15 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
 
     moveWindow(event) {
       if (!this.drag || event.pointerId !== this.drag.pointerId) return;
+      if (this.drag.resizing) {
+        this.windowManager.resizeFromPointer(
+          this.drag.id,
+          this.drag.edge,
+          event.clientX,
+          event.clientY
+        );
+        return;
+      }
       this.windowManager.move(this.drag.id, event.clientX - this.drag.x, event.clientY - this.drag.y);
     }
 
@@ -436,11 +583,26 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
     }
 
     handleKey(event) {
-      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.isComposing || event.ctrlKey || event.metaKey) return;
       const target = event.target;
       if (target instanceof HTMLElement
           && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
       if (event.repeat) return;
+
+      if (event.altKey) {
+        const deltas = {
+          ArrowLeft: [-16, 0],
+          ArrowRight: [16, 0],
+          ArrowUp: [0, -16],
+          ArrowDown: [0, 16]
+        };
+        const delta = deltas[event.key];
+        if (delta && this.windowManager.resizeByKeyboard(delta[0], delta[1])) {
+          event.preventDefault();
+          this.onRender();
+        }
+        return;
+      }
 
       if (event.key === 'Escape') {
         if (this.helpManager.opened) {
@@ -479,8 +641,9 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
 <script data-module="js/managers/DesktopFacade.js">
 (function (namespace) {
   namespace.DesktopFacade = class DesktopFacade {
-    constructor(root, apps, onDockLaunch, onRender) {
+    constructor(root, apps, onDockLaunch, onRender, telemetryProvider = null) {
       this.root = root;
+      this.telemetryProvider = telemetryProvider;
       this.eventBus = new namespace.EventBus();
       this.commandRegistry = new namespace.CommandRegistry();
       this.windowManager = new namespace.WindowManager(this.eventBus);
@@ -515,6 +678,166 @@ body{padding:0;min-height:100vh;height:100vh;overflow:hidden;background:var(--de
   };
 })(window.DesktopUI = window.DesktopUI || {});
 </script>
+<script data-module="js/windows/SystemMonitorWindow.js">
+(function (namespace) {
+  let activeSection = 'overview';
+  namespace.setSystemMonitorSection = section => { activeSection = section; };
+  namespace.getSystemMonitorSection = () => activeSection;
+
+  const estadoNome = estado => ({
+    P: 'PRONTO',
+    E: 'EM_EXECUÇÃO',
+    B: 'BLOQUEADO',
+    C: 'CONCLUÍDO',
+    X: 'ENCERRADO'
+  }[estado] || 'dados indisponíveis');
+
+  namespace.SystemMonitorWindow = class SystemMonitorWindow {
+    constructor(telemetryProvider) {
+      this.telemetry = telemetryProvider;
+    }
+
+    render() {
+      const st = this.telemetry.snapshot();
+      const memoria = st.memoria || null;
+      const recursos = st.recursos || null;
+      const processos = st.procs || [];
+      const metricas = st.m || {};
+      const frames = memoria?.quadros || [];
+      const faultsPorProcesso = memoria?.faultsPorProcesso || {};
+      const paginaHistorico = memoria?.historico || [];
+      const tabelaPaginas = memoria?.tabelaPaginas || [];
+      const bloqueados = recursos?.bloqueados || [];
+
+      const frameCount = memoria?.frames || 0;
+      const occupied = frames.filter(frame => frame.processo >= 0).length;
+      const usage = frameCount ? Math.round(occupied / frameCount * 100) : 0;
+      const frameGrid = frameCount
+        ? Array.from({ length: frameCount }, (_, index) => {
+            const frame = frames[index];
+            if (!frame || frame.processo < 0) {
+              return '<div class="sys-frame is-free"><b>F'+index+'</b><span>Livre</span><small>R=0</small></div>';
+            }
+            return `<div class="sys-frame is-used"><b>F${index}</b><span>P${frame.processo} / pág. ${frame.pagina}</span><small>R=${frame.referencia ? 1 : 0}</small></div>`;
+          }).join('')
+        : '<div class="data-unavailable">dados indisponíveis</div>';
+
+      const resourceNames = recursos?.nomes || [];
+      const available = recursos?.available || [];
+      const totalResources = [3, 2, 3];
+      const resourceRows = resourceNames.length
+        ? resourceNames.map((name, index) => {
+            const allocated = totalResources[index] - (available[index] ?? 0);
+            return `<tr><td>${name}</td><td>${totalResources[index]}</td><td>${available[index] ?? 'dados indisponíveis'}</td><td>${allocated}</td></tr>`;
+          }).join('')
+        : '<tr><td colspan="4">dados indisponíveis</td></tr>';
+
+      const processResources = recursos?.processos || [];
+      const resourceProcessRows = processResources.length
+        ? processResources.map(item => `<tr><td>${item.id}</td><td>${item.max.join(', ')}</td><td>${item.allocation.join(', ')}</td><td>${item.need.join(', ')}</td></tr>`).join('')
+        : '<tr><td colspan="4">dados indisponíveis</td></tr>';
+
+      const bankSequence = recursos?.sequenciaSegura?.length
+        ? recursos.sequenciaSegura.join(' → ')
+        : 'Nenhuma sequência encontrada';
+
+      return `<div class="system-monitor">
+        <aside class="system-monitor-nav">
+          <button type="button" class="${activeSection === 'overview' ? 'is-selected' : ''}" data-system-section="overview">Visão geral</button>
+          <button type="button" class="${activeSection === 'memory' ? 'is-selected' : ''}" data-system-section="memory">Memória RAM</button>
+          <button type="button" class="${activeSection === 'banker' ? 'is-selected' : ''}" data-system-section="banker">Banqueiro</button>
+          <button type="button" class="${activeSection === 'resources' ? 'is-selected' : ''}" data-system-section="resources">Recursos</button>
+          <button type="button" class="${activeSection === 'events' ? 'is-selected' : ''}" data-system-section="events">Eventos</button>
+        </aside>
+        <div class="system-monitor-scroll" data-scroll-key="system-monitor">
+          <section data-system-content="overview" class="${activeSection === 'overview' ? '' : 'is-hidden'}">
+            <h2>Estado geral da simulação</h2>
+            <div class="sys-kpis">
+              ${this.kpi('Tempo', st.t ?? 'dados indisponíveis', 'unidades')}
+              ${this.kpi('Simulação', st.pausado ? 'Pausada' : 'Em execução', '')}
+              ${this.kpi('Política', st.alg || 'dados indisponíveis', '')}
+              ${this.kpi('Quantum', st.alg?.includes('q=') ? st.alg.match(/q=(\\d+)/)?.[1] || 'dados indisponíveis' : 'dados indisponíveis', 's')}
+              ${this.kpi('Turnaround médio', metricas.ta ?? 'dados indisponíveis', 's')}
+              ${this.kpi('Resposta média', metricas.resp ?? 'dados indisponíveis', 's')}
+              ${this.kpi('Utilização da CPU', metricas.cpu != null ? metricas.cpu+'%' : 'dados indisponíveis', '')}
+              ${this.kpi('Throughput', metricas.thr ?? 'dados indisponíveis', 'proc/tick')}
+              ${this.kpi('Trocas de contexto', metricas.ctx ?? 'dados indisponíveis', '')}
+            </div>
+            <h3>Processos</h3>
+            ${this.processTable(processos)}
+          </section>
+          <section data-system-content="memory" class="${activeSection === 'memory' ? '' : 'is-hidden'}">
+            <h2>Memória RAM e Segunda Chance</h2>
+            <div class="sys-kpis">
+              ${this.kpi('Frames', memoria?.frames ?? 'dados indisponíveis', '')}
+              ${this.kpi('Em uso', occupied, '')}
+              ${this.kpi('Percentual', usage+'%', '')}
+              ${this.kpi('Page Faults', memoria?.faults ?? 'dados indisponíveis', '')}
+              ${this.kpi('Substituições', memoria?.substituicoes ?? 'dados indisponíveis', '')}
+            </div>
+            <div class="sys-legend"><span><i class="legend-used"></i>Ocupado</span><span><i class="legend-free"></i>Livre</span><span>R=bit de referência</span></div>
+            <div class="sys-frame-grid">${frameGrid}</div>
+            <h3>Page Faults por processo</h3>
+            ${Object.keys(faultsPorProcesso).length ? this.simpleTable(['Processo','Faults'], Object.entries(faultsPorProcesso).map(([pid, count]) => [pid,count])) : '<div class="data-unavailable">dados indisponíveis</div>'}
+            <h3>Histórico de falhas e substituições</h3>
+            ${paginaHistorico.length ? this.simpleTable(['Tempo','Processo','Página','Fault','Página removida','Dono removido'], paginaHistorico.map(item => [item.t,item.processo,item.pagina,item.pageFault?'Sim':'Não',item.paginaSubstituida,item.processoSubstituido])) : '<div class="data-unavailable">dados indisponíveis</div>'}
+            <h3>Tabela de páginas efetiva</h3>
+            ${tabelaPaginas.length ? this.simpleTable(['Processo','Página lógica','Quadro','Referência','Validade'], tabelaPaginas.map(item => [item.processo,item.pagina,item.quadro,item.referencia?'1':'0',item.valida?'1':'0'])) : '<div class="data-unavailable">dados indisponíveis</div>'}
+          </section>
+          <section data-system-content="banker" class="${activeSection === 'banker' ? '' : 'is-hidden'}">
+            <h2>Algoritmo do Banqueiro</h2>
+            ${this.simpleTable(['Vetores','Valores'], [['Available',(recursos?.available || 'dados indisponíveis').join?.(', ') || 'dados indisponíveis'],['Work',(recursos?.work || 'dados indisponíveis').join?.(', ') || 'dados indisponíveis']])}
+            <h3>Máximos, alocações e necessidades</h3>
+            ${processResources.length ? this.simpleTable(['Processo','Max','Allocation','Need'], processResources.map(item => [item.id,item.max.join(', '),item.allocation.join(', '),item.need.join(', ')])) : '<div class="data-unavailable">dados indisponíveis</div>'}
+            <h3>Última verificação de segurança</h3>
+            <div class="sys-status ${recursos?.verificacaoSegura ? 'is-safe' : 'is-unsafe'}">${recursos?.resultadoSeguranca || 'dados indisponíveis'}</div>
+            <p><b>Sequência segura:</b> ${bankSequence}</p>
+          </section>
+          <section data-system-content="resources" class="${activeSection === 'resources' ? '' : 'is-hidden'}">
+            <h2>Recursos e bloqueios</h2>
+            <h3>Instâncias por recurso</h3>
+            ${this.simpleTable(['Recurso','Total','Disponível','Alocado'], resourceNames.map((name,index)=>[name,totalResources[index],available[index] ?? 'dados indisponíveis',totalResources[index]-(available[index] ?? 0)]))}
+            <h3>Alocação por processo</h3>
+            ${processResources.length ? this.simpleTable(['Processo','Max','Allocation','Need'], processResources.map(item=>[item.id,item.max.join(', '),item.allocation.join(', '),item.need.join(', ')])) : '<div class="data-unavailable">dados indisponíveis</div>'}
+            <h3>Processos bloqueados</h3>
+            ${bloqueados.length ? this.simpleTable(['Processo','Nome','Motivo'], bloqueados.map(item=>[item.processo,item.nome,item.motivo])) : '<div class="data-unavailable">Nenhum processo bloqueado</div>'}
+            <h3>Requisições negadas</h3>
+            ${recursos?.requisicoesNegadas?.length ? this.simpleTable(['Evento'], recursos.requisicoesNegadas.map(item=>[item])) : '<div class="data-unavailable">Nenhuma requisição negada registrada</div>'}
+            <p><b>Ciclo de espera:</b> ${recursos?.cicloEspera || 'dados indisponíveis'}</p>
+          </section>
+          <section data-system-content="events" class="${activeSection === 'events' ? '' : 'is-hidden'}">
+            <h2>Eventos da simulação</h2>
+            ${(st.eventos || []).length ? (st.eventos || []).slice().reverse().map(evento=>`<div class="sys-event">${evento}</div>`).join('') : '<div class="data-unavailable">dados indisponíveis</div>'}
+          </section>
+        </div>
+      </div>`;
+    }
+
+    kpi(label, value, unit) {
+      return `<div class="sys-kpi"><span>${label}</span><b>${value}</b><small>${unit}</small></div>`;
+    }
+
+    processTable(processos) {
+      if (!processos.length) return '<div class="data-unavailable">dados indisponíveis</div>';
+      return this.simpleTable(['PID','Nome','Estado','Chegada','CPU total','Restante','Fim'], processos.map(p=>[
+        p.uid || p.n,
+        p.nome,
+        estadoNome(p.e),
+        p.cheg,
+        p.tot,
+        p.rest,
+        p.fim ?? 'dados indisponíveis'
+      ]));
+    }
+
+    simpleTable(headers, rows) {
+      return `<div class="sys-table"><table><thead><tr>${headers.map(header=>`<th>${header}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+  };
+
+  namespace.renderSystemMonitor = (telemetryProvider) => new namespace.SystemMonitorWindow(telemetryProvider).render();
+})(window.DesktopUI = window.DesktopUI || {});
+</script>
 <script data-module="js/simulator.js">
 const S={sys:{},seq:0,raw:'',seen:{},fech:{},done:{},tela:'alg',alg:'rr',q:4,ms:1000,st:null,app:null,rel:false,ev:[],prev:null};
 const APPS={'Jogo':{c:'#6c3fe0',i:'🎮',t:'Vale dos cristais',a:[['Atacar','CPU • 6 s de execução','A'],['Pular','CPU • 2 s de execução','P'],['Andar','CPU • 4 s de execução','D']]},
@@ -546,7 +869,7 @@ function telaAlg(){return`<div class="win">${barra('Configurar simulação • A
 <div class="grid3" style="margin:18px 0">${ALGS.map(a=>`<div class="card alg ${S.alg==a[0]?'on':''}" onclick="runCommand('setup:select:${a[0]}')"><span class="rd"></span><div class="ai">${a[5]}</div><h2>${a[1]}</h2><small>${a[2]}</small><p>${a[3]}</p>${bars(a[0])}<small style="color:${S.alg==a[0]?'var(--p)':'var(--mut)'};margin:0">${a[4]}</small></div>`).join('')}</div>
 <div class="card row" style="padding:16px 18px;gap:34px"><div style="width:230px"><b style="font-size:13px">☷ Ajuste o seu experimento</b><div class="sub" style="font-size:10.5px;margin-top:4px">No Round Robin, o quantum define o tempo máximo de cada turno na CPU.</div></div>
 <div><div class="eb" style="color:var(--mut)">QUANTUM</div><div class="row" style="gap:6px;margin-top:6px;opacity:${S.alg=='rr'?1:.4}"><button class="btn" onclick="runCommand('setup:quantum:decrease')">−</button><div class="btn" style="width:80px;text-align:center">${S.q} s</div><button class="btn" onclick="runCommand('setup:quantum:increase')">+</button></div></div>
-<div><div class="eb" style="color:var(--mut)">VELOCIDADE</div><select style="margin-top:6px;width:150px" onchange="S.ms=+this.value"><option value="1000" ${S.ms==1000?'selected':''}>1× • Tempo real</option><option value="500" ${S.ms==500?'selected':''}>2×</option><option value="250" ${S.ms==250?'selected':''}>4×</option></select></div>
+<div><div class="eb" style="color:var(--mut)">VELOCIDADE</div><select style="margin-top:6px;width:150px" onchange="S.ms=+this.value"><option value="4000" ${S.ms==4000?'selected':''}>0,25× • Muito lento</option><option value="2000" ${S.ms==2000?'selected':''}>0,5× • Lento</option><option value="1000" ${S.ms==1000?'selected':''}>1× • Tempo real</option><option value="500" ${S.ms==500?'selected':''}>2×</option><option value="250" ${S.ms==250?'selected':''}>4×</option></select></div>
 <div><div class="eb" style="color:var(--mut)">AMBIENTE</div><div style="margin-top:12px">▣ 1 CPU • 4 aplicativos</div></div></div>
 <div class="row" style="margin-top:16px"><div class="row" style="gap:10px"><span class="chip cE" style="padding:8px">💡</span><div><b>Aprenda experimentando</b><div class="sub" style="font-size:10.5px">Abra os aplicativos, crie processos e observe como eles se alternam entre os estados.</div></div></div>
 <button class="btn p" style="margin-left:auto;padding:11px 18px" onclick="iniciar()">→ Iniciar simulação</button></div>
@@ -590,11 +913,14 @@ setInterval(async()=>{if(S.tela!='mon')return;try{const raw=await(await fetch('/
  st.procs.forEach(p=>{const id=p.uid||String(p.n);if(p.e=='C'&&!S.done[id]){S.done[id]=1;S.ev.unshift(`${pidP(p)} concluído em t = ${p.fim??st.t} s`)}});S.ev=S.ev.slice(0,6);S.st=st;render()}catch(e){}},100);
 </script>
 <script data-module="js/main.js">
+const telemetryProvider = new DesktopUI.TelemetryProvider(() => S.st);
+
 const desktop = new DesktopUI.DesktopFacade(
   document.getElementById('app'),
   APPS,
   launchFromDock,
-  render
+  render,
+  telemetryProvider
 );
 
 function openWindow(id) {
@@ -606,6 +932,10 @@ function openWindow(id) {
   if (id === 'monitor') {
     S.tela = 'mon';
     desktop.open(id, 'Monitor de processos', 1160);
+    return;
+  }
+  if (id === 'system-monitor') {
+    desktop.open(id, 'Monitor do Sistema', 1040);
     return;
   }
   S.tela = 'alg';
@@ -660,6 +990,7 @@ function render() {
     let content = '';
     if (state.id === 'setup') content = telaAlg();
     else if (state.id === 'monitor') content = telaMon();
+    else if (state.id === 'system-monitor') content = `<div class="win">${barra('Monitor do Sistema • Telemetria')}<div class="system-monitor-body">${DesktopUI.renderSystemMonitor(desktop.telemetryProvider)}</div></div>`;
     else if (state.id.startsWith('app:')) content = janela(state.id.slice(4));
     return desktop.windowManager.renderWindow(state.id, content);
   }).join('');

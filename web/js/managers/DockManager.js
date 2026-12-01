@@ -15,7 +15,8 @@
           icon: app.i,
           color: app.c
         })),
-        { id: 'monitor', title: 'Monitor de Processos', icon: '📊', color: '#27a88a' }
+        { id: 'monitor', title: 'Monitor de Processos', icon: '📊', color: '#27a88a' },
+        { id: 'system-monitor', title: 'Monitor do Sistema', icon: '🖥️', color: '#1c8adb' }
       ];
       return `<nav class="dock" aria-label="Dock">${entries.map(entry => {
         const state = this.windowManager.get(entry.id);
